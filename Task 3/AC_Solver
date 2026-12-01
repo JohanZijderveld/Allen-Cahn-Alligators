@@ -12,8 +12,9 @@ t_span = 0:tau:T;
 
 %initial conditions (random noise)
 rng(2);
-u = 0.1*rand(N,1)-0.05;
-%u = zeros (N,1)
+u = 0.1*rand(N,1)
+%u = 0.1*rand(N,1)-0.05; (random start with negative)
+%u = zeros (N,1) (Starting with 0 function)
 uback = u; 
 u0_ode = u;
 
