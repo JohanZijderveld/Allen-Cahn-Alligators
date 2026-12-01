@@ -12,18 +12,19 @@ t_span = 0:tau:T;
 
 %initial conditions (random noise)
 rng(2);
-%u = 0.1*rand(N,1)-0.05;
-u = zeros (N,1)
+u = 0.1*rand(N,1)-0.05;
+%u = zeros (N,1)
 uback = u; 
 u0_ode = u;
 
 %Create the negative Laplacian
 %Laplacian matrix
 %Construct the Laplacian matrix using finite difference method
-one_vec = ones(N,1);
-lap = spdiags([1, -2, 1],-1:1,N,N);
-lap(1,1) = ga;
-lap (N,N) = gb;
+u(1) = ga; u(end) = gb;
+uback = u; u0_ode = u;
+lap = spdiags([one_vec, -2*one_vec, one_vec], -1:1, N, N); 
+lap(1, :) = 0; 
+lap(N, :) = 0;
 A = (eye(N)-tau*eps^2*lap/h^2);
 
 %Forward Euler
@@ -41,7 +42,16 @@ end
 %"Perfect solver"
 rhs = @(t, y) eps^2 * (lap * y) / (h^2) + y - y.^3;
 [~, y_ode] = ode45(rhs, t_span, u0_ode);
-utime_ode = y_ode'; % Transpose to N x num_steps to match utime and utimeback
+utime_ode = y_ode'; 
+
+%for task 3, you can plot this with the things from below 
+%utime is an array of the solutions at given times (forward)
+%utimeback is the same for backwards
+%the plotting can be done below
+%also plot the analytical solution from task 2
+
+idx = 1:150:length(t_span);
+t_labels = arrayfun(@(t) sprintf('t = %.2f', t_span(t)), idx, 'UniformOutput', false);
 
 %for task 3, you can plot this with the things from below 
 %utime is an array of the solutions at given times (forward)
