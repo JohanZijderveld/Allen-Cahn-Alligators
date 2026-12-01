@@ -62,7 +62,7 @@ idx = 1:150:length(t_span);
 t_labels = arrayfun(@(t) sprintf('t = %.2f', t_span(t)), idx, 'UniformOutput', false);
 
 figure
-h1 = plot(x, utime(:, idx), 'LineWidth', 2);
+h1 = plot(x, utime(:, idx), '-');
 xlabel('x', 'FontSize', 12); ylabel('u(x,t)', 'FontSize', 12);
 title('Forward Euler');
 legend(h1, t_labels, 'Location', 'best','NumColumns',4);
