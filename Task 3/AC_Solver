@@ -21,6 +21,7 @@ u0_ode = u;
 %Create the negative Laplacian
 %Laplacian matrix
 %Construct the Laplacian matrix using finite difference method
+one_vec = ones (N,1);
 u(1) = ga; u(end) = gb;
 uback = u; u0_ode = u;
 lap = spdiags([one_vec, -2*one_vec, one_vec], -1:1, N, N); 
