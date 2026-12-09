@@ -1,0 +1,113 @@
+%Allen-Cahn Solver
+
+%define constants
+eps = 0.01; a = -2; b = 4; T = 10;
+h = 0.1; tau = 10/6;
+x = (a:h:b); N = length (x);
+ga = 0; gb = 0;
+utime = zeros(N,T/tau+1);
+utimeback = zeros (N,T/tau+1);
+t_span = 0:tau:T;
+
+
+%initial conditions (random noise)
+rng(2);
+u = 0.1*rand(N,1)-0.05;
+%u = zeros (N,1)
+uback = u; 
+u0_ode = u;
+
+%Create the negative Laplacian
+%Laplacian matrix
+%Construct the Laplacian matrix using finite difference method
+one_vec = ones (N,1);
+u(1) = ga; u(end) = gb;
+uback = u; u0_ode = u;
+lap = spdiags([one_vec, -2*one_vec, one_vec], -1:1, N, N); 
+lap(1, :) = 0; 
+lap(N, :) = 0;
+A = (eye(N)-tau*eps^2*lap/h^2);
+
+%Forward Euler
+for step = 1:(T/tau+1)
+    utime(:,step) = u;
+    u = u + tau*(eps^2 * (lap*u) /(h^2) + u - u.^3);
+end
+
+%Backwards Euler 
+for steps = 1:(T/tau+1)
+    utimeback(:,steps) = uback;
+    uback = A\(uback + tau * (uback-uback.^3));
+end
+
+%"Perfect solver"
+rhs = @(t, y) eps^2 * (lap * y) / (h^2) + y - y.^3;
+[~, y_ode] = ode45(rhs, t_span, u0_ode);
+utime_ode = y_ode'; 
+
+%for task 3, you can plot this with the things from below 
+%utime is an array of the solutions at given times (forward)
+%utimeback is the same for backwards
+%the plotting can be done below
+%also plot the analytical solution from task 2
+
+idx = 1:150:length(t_span);
+t_labels = arrayfun(@(t) sprintf('t = %.2f', t_span(t)), idx, 'UniformOutput', false);
+
+%for task 3, you can plot this with the things from below 
+%utime is an array of the solutions at given times (forward)
+%utimeback is the same for backwards
+%the plotting can be done below
+%also plot the analytical solution from task 2
+
+% task 4
+E = zeros(1,length(t_span));
+Es = zeros(1,length(t_span));
+
+for n = 1:length(t_span)
+    %so here its weird cus the energy equation given in the sheet didnt
+    %work? like it was increasing but then i searched online and
+    %apparantely it was supposed to be the one i used here and it suddenly
+    %started showing it decreasing so ive decided to use this one instead
+    %since either my code is awful or there was a typo on the sheet idk
+
+
+    %forward euler
+    ux = diff(utime(:,n))/h; %find partial derivative
+    e1 = h * (eps^2/2) * sum(ux.^2); %approximate the 1st half of the integral.
+    e2 = trapz(x, ((utime(:,n).^2 - 1).^2)/4); %approximate the 2nd half of integral.
+    E(n) = e1 + e2; %add both halves for energy approximation
+
+    %backward euler
+    uxs = diff(utimeback(:,n))/h;
+    e1s = (eps^2/2) * h * sum(uxs.^2); 
+    e2s = trapz(x, (utimeback(:,n).^2 - 1).^2/4);
+    Es(n) = e1s + e2s; 
+
+end
+
+%Will plot our forward and backward for energy on the same graph
+figure;
+plot(t_span, E, "-b");
+hold on;
+plot(t_span, Es, "--r");
+
+xlabel('Time');
+ylabel('Energy');
+legend('Forward euler', 'Backward euler');
+grid on;
+
+%notes - 
+%interesting graphs at h = 0.005 tau = 0.125, and h = 0.1 tau = 10/6,  then also the base values of h, tau = 0.01 
+%for the 1st case it breaks exclusively for forward euler at high time
+%values it only breaks for forward cus forward like amplifies the error i
+%think while backward cus its divided i think it doesnt explode
+%for the 2nd case it has a period where it increases to local max near the
+%end and is also different for both the methods, the tau causes large time
+%steps which change a lot, and it can cause changes in the solution causing
+%this
+% shows a continuous smooth slope for normal values where the energy
+% decreases with time, following the equation for energy
+
+% idk if the part 5 code is correct so ill wait till thursday to see if its
+% ok then send it
