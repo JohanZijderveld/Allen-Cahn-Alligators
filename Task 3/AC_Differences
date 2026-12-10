@@ -3,16 +3,16 @@
 %define constants
 eps = 0.01; a = -2; b = 4; T = 10;
 h = 0.01; tau = 0.01;
-x = (a:h:b); N = length (x);
+x = (a:h:b)'; N = length (x);
 ga = 0; gb = 0;
 utime = zeros(N,T/tau+1);
 utimeback = zeros (N,T/tau+1);
 t_span = 0:tau:T;
 
-
 %initial conditions (random noise)
 rng(2);
-u = 0.1*rand(N,1)-0.05;
+u = 0.1*rand(N,1);
+%u = 0.5*(1-tanh(x/(2*sqrt(2)*eps)));
 %u = zeros (N,1)
 uback = u; 
 u0_ode = u;
@@ -24,8 +24,8 @@ one_vec = ones (N,1);
 u(1) = ga; u(end) = gb;
 uback = u; u0_ode = u;
 lap = spdiags([one_vec, -2*one_vec, one_vec], -1:1, N, N); 
-lap(1, :) = 0; 
-lap(N, :) = 0;
+lap(1, 1) = 0; 
+lap(N, N) = 0;
 A = (eye(N)-tau*eps^2*lap/h^2);
 
 %Forward Euler
@@ -47,14 +47,9 @@ utime_ode = y_ode';
 
 %create difference to Ode solver 
 utimediff = abs (utime_ode - utime);
-utimebackdiff = abs (utime_ode - utime);
+utimebackdiff = abs(utime_ode - utimeback);
 eulerdiff = abs(utimeback - utime);
 
-%for task 3, you can plot this with the things from below 
-%utime is an array of the solutions at given times (forward)
-%utimeback is the same for backwards
-%the plotting can be done below
-%also plot the analytical solution from task 2
 
 idx = 1:150:length(t_span);
 t_labels = arrayfun(@(t) sprintf('t = %.2f', t_span(t)), idx, 'UniformOutput', false);
@@ -76,6 +71,3 @@ h1 = semilogy(x, eulerdiff(:, idx), 'LineWidth', 1);
 xlabel('x', 'FontSize', 12); ylabel('u(x,t)', 'FontSize', 12);
 title('Forward Euler difference to backwards Euler');
 legend(h1, t_labels, 'Location', 'best', 'NumColumns', 4);
-
-
-
