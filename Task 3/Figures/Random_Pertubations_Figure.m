@@ -75,7 +75,7 @@ legend(h2, t_labels, 'Location', 'best','NumColumns',4);
 figure
 h3 = plot(x, utime_ode(:, idx), '-');
 xlabel('x', 'FontSize', 12); ylabel('u(x,t)', 'FontSize', 12);
-title('Allen Cahn with initial conditions of random pertubations about 0');
+title('Allen Cahn with initial conditions of random perturbations about 0','FontSize', 12);
 yval = [-1.4, 1.2];
 ylim(yval)
 legend(h3, t_labels, 'Location', 'best','NumColumns',4);
