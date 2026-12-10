@@ -1,0 +1,20 @@
+\section{Task 3}
+% Comparison with the analytic solution under Dirichlet boundary conditions.
+% Figure produced by stage3.m.
+
+\textbf{Set-up.} We use the solver of Task 1 with $u_0(x)=u(x,0)$, where $u$ is the travelling wave of Task 2 with $c=3\epsilon/\sqrt2\approx0.0212$, and Dirichlet values $u(-2,t)=1$, $u(4,t)=0$. These values stay fixed under both schemes, since $0$ and $1$ are roots of $u-u^3$. They are also exact to machine precision. The front starts at $x=0$ and moves only $cT\approx0.21$, so it stays at least $2$ from both boundaries. Since $|1-\tanh z|\le 2e^{-2z}$, this gives $|1-u(-2,t)|<10^{-60}$ and $u(4,t)<10^{-110}$. Hence $u$ is an exact reference solution of the Dirichlet problem on $(-2,4)$. We measure the error by $e=\max_j|U_j^M-u(x_j,T)|$ at $T=10$.
+
+\textbf{Choice of $h$.} The interface, where $u$ falls from $0.9$ to $0.1$, has width $4\sqrt2\,\epsilon\,\mathrm{artanh}(0.8)\approx0.062$. Figure~\ref{fig:task3}(b) confirms $e=O(h^2)$ for both schemes (observed rates $1.94$--$2.19$). With $h=0.02$ the interface spans only three nodes and $e\approx8\times10^{-2}$. We use $h=0.005$, which puts about $12$ nodes across the interface and gives a spatial error of $5.4\times10^{-3}$.
+
+\textbf{Choice of $\tau$.} Figure~\ref{fig:task3}(c) shows $e=O(\tau)$, with $e\approx1.1\tau$ (SI) and $e\approx2.2\tau$ (FE). We take $\tau=0.001$, so the temporal error is below the spatial one. This choice is driven by accuracy, not stability: it is far below the forward Euler limit $h^2/(2\epsilon^2)=0.125$. Each run takes $10^4$ steps, about one second.
+
+\textbf{Results.} With $h=0.005$ and $\tau=0.001$, the maximum errors are $3.3\times10^{-3}$ (FE) and $4.5\times10^{-3}$ (SI). Figure~\ref{fig:task3}(a) shows that the error is a single bump centred on the front. Its shape is that of $-u_x$, so the numerical solution is essentially the exact profile shifted by a small $\delta$: $U\approx u(x-\delta,T)\approx u-\delta u_x$. Indeed, the computed fronts ($U=\tfrac12$) lie at $0.21232$ (FE) and $0.21238$ (SI), against $cT=0.21213$, giving $\delta\approx2\times10^{-4}$. Multiplying by $\max|u_x|=1/(4\sqrt2\,\epsilon)\approx17.7$ recovers the observed $e\approx3.4\times10^{-3}$. The max-norm error is therefore a small phase error amplified by the $O(1/\epsilon)$ slope of the interface.
+
+\textbf{Initial condition.} The exact initial profile is essential. Figure~\ref{fig:task3}(d) repeats the SI computation with the step $u_0=\mathbf 1_{\{x<0\}}$, run to $t=40$. The front never reaches speed $c$: it is at $0.936c$ when $t=40$ and approaches $2\epsilon\approx0.943c$. The reason is that on $[0,1]$ the reaction $g(u)=u-u^3$ satisfies $g(u)\le g'(0)u$ (KPP type). Linearising ahead of the front with $u\sim e^{-\lambda(x-ct)}$ gives $c=\epsilon^2\lambda+1/\lambda$. Steep data select the minimum speed $2\epsilon$, attained at $\lambda=1/\epsilon$. The travelling wave has the slower decay $\lambda=1/(\sqrt2\,\epsilon)$ and hence the faster speed $3\epsilon/\sqrt2$. A comparison started from generic data would thus show a $6\%$ speed discrepancy that has nothing to do with the discretisation.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{images/fig_stage3.pdf}
+    \caption{(a) Pointwise error at $T=10$. (b), (c) Convergence in $h$ (with $\tau=10^{-4}$) and in $\tau$ (with $h=0.001$); FE is shown only below its stability limit. (d) Front speed for the exact and the step initial condition (SI, $h=0.005$, $\tau=0.01$).}
+    \label{fig:task3}
+\end{figure}
