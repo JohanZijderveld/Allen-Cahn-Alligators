@@ -54,20 +54,22 @@ eulerdiff = abs(utimeback - utime);
 idx = 1:150:length(t_span);
 t_labels = arrayfun(@(t) sprintf('t = %.2f', t_span(t)), idx, 'UniformOutput', false);
 
-figure
-h1 = semilogy(x, utimediff(:, idx), '-','LineWidth', 1);
-xlabel('x', 'FontSize', 12); ylabel('u(x,t)', 'FontSize', 12);
-title('Forward Euler difference to ode solver');
-legend(h1, t_labels, 'Location', 'best', 'NumColumns', 4);
+a=20
 
 figure
-h2 = semilogy(x, utimebackdiff(:, idx), '-','LineWidth', 1);
-xlabel('x', 'FontSize', 12); ylabel('u(x,t)', 'FontSize', 12);
-title('Backward Euler difference to ode solver');
-legend(h2, t_labels, 'Location', 'best','NumColumns',4);
+h1 = semilogy(x, utimediff(:, idx), '-','LineWidth', 2);
+xlabel('x', 'FontSize', 12); ylabel('u(x,t)', 'FontSize', a);
+title('Forward Euler difference to ode solver','FontSize', a);
+legend(h1, t_labels, 'Location', 'best', 'NumColumns', 3, 'FontSize', a);
 
 figure
-h1 = semilogy(x, eulerdiff(:, idx), 'LineWidth', 1);
-xlabel('x', 'FontSize', 12); ylabel('u(x,t)', 'FontSize', 12);
-title('Forward Euler difference to backwards Euler');
-legend(h1, t_labels, 'Location', 'best', 'NumColumns', 4);
+h2 = semilogy(x, utimebackdiff(:, idx), '-','LineWidth', 2);
+xlabel('x', 'FontSize', 12); ylabel('u(x,t)', 'FontSize', a);
+title('Backward Euler difference to ode solver','FontSize', a);
+legend(h2, t_labels, 'Location', 'best','NumColumns',4, 'FontSize', a);
+
+figure
+h1 = semilogy(x, eulerdiff(:, idx), 'LineWidth', 2);
+xlabel('x', 'FontSize', 12); ylabel('u(x,t)', 'FontSize', a);
+title('Forward Euler difference to backwards Euler','FontSize', a);
+legend(h1, t_labels, 'Location', 'best', 'NumColumns', 4, 'FontSize', a);
