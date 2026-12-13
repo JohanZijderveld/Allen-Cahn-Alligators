@@ -1,0 +1,39 @@
+c0 = 0.5;
+T = 10;
+tau = 0.1;
+
+t = 0:tau:T; % setting variables
+
+cfun = @(t) c0./sqrt(c0^2 + (1-c0^2)*exp(-2*t));
+cexact = cfun(t); % setting FE and exact equations
+
+c = zeros(size(t));
+c(1) = c0; % making the solution set
+
+% Forward Euler solution
+for n = 1:length(t)-1
+    c(n+1) = c(n) + tau*(c(n) - c(n)^3); 
+end
+
+% Exact Solution
+E = (3/2)*(c.^2 -1).^2;
+Eexact = (3/2)*(cexact.^2 - 1).^2;
+
+% Plotting
+figure;
+plot(t, cexact, 'b-');
+hold on;
+plot(t,c,'r--');
+xlabel('Time');
+ylabel('c(t)');
+title('Exact and Forward Euler solutions');
+legend('Exact', 'Forward Euler');
+
+figure;
+plot(t, Eexact, 'r--');
+hold on;
+plot(t,E,'b-');
+xlabel('Time');
+ylabel('Energy')
+title(sprintf('Discrete Energy (tau = %.4g)',tau));
+legend('Exact', 'Forward Euler');
